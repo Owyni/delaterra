@@ -1,11 +1,10 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 
 export const metadata: Metadata = {
-  title: "Verificación de correo desactivada",
-  description: "Delaterra no requiere verificación de correo para esta versión.",
+  title: "Verificación desactivada",
+  description: "Delaterra no requiere verificación de correo en esta versión.",
 };
 
 export default function VerifyEmailPage() {
