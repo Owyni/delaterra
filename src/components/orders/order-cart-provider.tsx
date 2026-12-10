@@ -50,27 +50,33 @@ export function OrderCartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartProductItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as CartProductItem[];
-        if (Array.isArray(parsed)) {
-          setItems(
-            parsed.filter(
-              (item) =>
-                typeof item.productId === "string" &&
-                typeof item.quantity === "number" &&
-                item.quantity > 0,
-            ),
-          );
+    useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+
+        if (raw) {
+          const parsed = JSON.parse(raw) as CartProductItem[];
+
+          if (Array.isArray(parsed)) {
+            setItems(
+              parsed.filter(
+                (item) =>
+                  typeof item.productId === "string" &&
+                  typeof item.quantity === "number" &&
+                  item.quantity > 0,
+              ),
+            );
+          }
         }
+      } catch {
+        // Ignoramos errores de almacenamiento local corrupto
+      } finally {
+        setHydrated(true);
       }
-    } catch {
-      // Ignoramos errores de almacenamiento local corrupto
-    } finally {
-      setHydrated(true);
-    }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
