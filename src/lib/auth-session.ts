@@ -24,7 +24,6 @@ export interface AuthenticatedContext {
     id: string;
     name: string;
     email: string;
-    emailVerified: boolean;
     role: "farmer" | "business" | "admin";
     active: boolean;
   };
@@ -44,7 +43,6 @@ export async function getCurrentAuthContext(): Promise<AuthenticatedContext | nu
       id: users.id,
       name: users.name,
       email: users.email,
-      emailVerified: users.emailVerified,
       role: users.role,
       active: users.active,
     })
