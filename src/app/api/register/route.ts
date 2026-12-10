@@ -58,7 +58,6 @@ export async function POST(request: Request) {
             email: data.email,
             password: data.password,
             name: displayOrBusinessName,
-            callbackURL: "/verify-email?verified=1",
           },
           headers: request.headers,
         }),
@@ -93,13 +92,12 @@ export async function POST(request: Request) {
         ok: true,
         email: result.user.email,
         accountType: data.accountType,
-        message:
-          "Cuenta creada. Te enviamos un correo electrónico con el enlace para verificar tu dirección.",
+        message: "Cuenta creada correctamente. Ya puedes iniciar sesión.",
       },
       { status: 201 },
     );
   } catch (error) {
-    // Limpieza compensatoria si se creó el usuario pero falló el perfil o el envío del correo
+    // Limpieza compensatoria si se creó el usuario pero falló la creación del perfil.
     if (createdUserId) {
       await db
         .delete(users)
