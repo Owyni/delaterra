@@ -37,9 +37,7 @@ export async function getCurrentAuthContext(): Promise<AuthenticatedContext | nu
     headers: await headers(),
   });
 
-  if (!session?.user?.id) {
-    return null;
-  }
+  if (!session?.user?.id) return null;
 
   const [userRow] = await db
     .select({
@@ -54,46 +52,29 @@ export async function getCurrentAuthContext(): Promise<AuthenticatedContext | nu
     .where(eq(users.id, session.user.id))
     .limit(1);
 
-  if (!userRow || !userRow.active) {
-    return null;
-  }
+  if (!userRow || !userRow.active) return null;
 
   let farmerProfile: FarmerProfileRecord | null = null;
   let businessProfile: BusinessProfileRecord | null = null;
 
   if (userRow.role === "farmer") {
-    const [fp] = await db
-      .select()
-      .from(farmerProfiles)
-      .where(eq(farmerProfiles.userId, userRow.id))
-      .limit(1);
+    const [fp] = await db.select().from(farmerProfiles)
+      .where(eq(farmerProfiles.userId, userRow.id)).limit(1);
     farmerProfile = fp ?? null;
   } else if (userRow.role === "business") {
-    const [bp] = await db
-      .select()
-      .from(businessProfiles)
-      .where(eq(businessProfiles.userId, userRow.id))
-      .limit(1);
+    const [bp] = await db.select().from(businessProfiles)
+      .where(eq(businessProfiles.userId, userRow.id)).limit(1);
     businessProfile = bp ?? null;
   }
 
-  return {
-    user: userRow,
-    farmerProfile,
-    businessProfile,
-  };
+  return { user: userRow, farmerProfile, businessProfile };
 }
 
 export async function requirePageAuth(
   nextPath = "/dashboard",
 ): Promise<AuthenticatedContext> {
   const context = await getCurrentAuthContext();
-  if (!context) {
-    redirect(`/login?next=${encodeURIComponent(nextPath)}`);
-  }
-  if (!context.user.emailVerified) {
-    redirect(`/verify-email?email=${encodeURIComponent(context.user.email)}`);
-  }
+  if (!context) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   return context;
 }
 
@@ -101,12 +82,6 @@ export async function requireVerifiedUser(): Promise<AuthenticatedContext> {
   const context = await getCurrentAuthContext();
   if (!context) {
     throw new AuthorizationError("Debes iniciar sesión para continuar.", 401);
-  }
-  if (!context.user.emailVerified) {
-    throw new AuthorizationError(
-      "Debes verificar tu correo electrónico para realizar esta acción.",
-      403,
-    );
   }
   return context;
 }
@@ -117,14 +92,11 @@ export async function requireFarmerContext(): Promise<
   const context = await requireVerifiedUser();
   if (context.user.role !== "farmer" || !context.farmerProfile) {
     throw new AuthorizationError(
-      "Esta acción está disponible únicamente para agricultores verificados.",
+      "Esta acción está disponible únicamente para agricultores.",
       403,
     );
   }
-  return {
-    ...context,
-    farmerProfile: context.farmerProfile,
-  };
+  return { ...context, farmerProfile: context.farmerProfile };
 }
 
 export async function requireBusinessContext(): Promise<
@@ -133,12 +105,9 @@ export async function requireBusinessContext(): Promise<
   const context = await requireVerifiedUser();
   if (context.user.role !== "business" || !context.businessProfile) {
     throw new AuthorizationError(
-      "Esta acción está disponible únicamente para negocios compradores verificados.",
+      "Esta acción está disponible únicamente para negocios compradores.",
       403,
     );
   }
-  return {
-    ...context,
-    businessProfile: context.businessProfile,
-  };
+  return { ...context, businessProfile: context.businessProfile };
 }
