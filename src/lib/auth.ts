@@ -5,10 +5,6 @@ import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import {
-  sendPasswordResetEmail,
-  sendVerificationEmail,
-} from "@/lib/email";
 
 export type RegistrationContext = {
   role: "farmer" | "business";
@@ -69,31 +65,11 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
-    autoSignIn: false,
+    // Esta versión no requiere verificación de correo para iniciar sesión.
+    requireEmailVerification: false,
+    autoSignIn: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => {
-      await sendPasswordResetEmail({
-        to: user.email,
-        name: user.name,
-        url,
-      });
-    },
-  },
-  emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    expiresIn: 60 * 60,
-    sendVerificationEmail: async ({ user, url }) => {
-      await sendVerificationEmail({
-        to: user.email,
-        name: user.name,
-        url,
-      });
-    },
   },
   databaseHooks: {
     user: {
@@ -112,6 +88,7 @@ export const auth = betterAuth({
               ...user,
               role: ctx.role,
               active: true,
+              emailVerified: true,
             },
           };
         },
@@ -122,19 +99,12 @@ export const auth = betterAuth({
         before: async (session) => {
           const found = await db.query.users.findFirst({
             where: (u, { eq }) => eq(u.id, session.userId),
-            columns: { active: true, emailVerified: true },
+            columns: { active: true },
           });
 
           if (!found || !found.active) {
             throw new APIError("FORBIDDEN", {
               message: "Tu cuenta está desactivada. Contacta al soporte.",
-            });
-          }
-
-          if (!found.emailVerified) {
-            throw new APIError("FORBIDDEN", {
-              message:
-                "Debes verificar tu correo electrónico antes de iniciar sesión.",
             });
           }
         },
