@@ -87,7 +87,6 @@ export function RegisterForm() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-[#e6c4bf] bg-[#fdf2f0] p-3.5 text-xs leading-relaxed text-[#8f2d21]"><WarningCircle className="mt-0.5 size-4 shrink-0" weight="fill" /><span>{errorMessage}</span></div>}
-
           {accountType === "farmer" ? (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -115,7 +114,6 @@ export function RegisterForm() {
               </div>
             </>
           )}
-
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor="reg-email" className="mb-1.5 block text-xs font-semibold text-[#3e5240]">Correo electrónico *</label><Input id="reg-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="correo@ejemplo.mx" /></div>
             <div><label htmlFor="reg-pass" className="mb-1.5 block text-xs font-semibold text-[#3e5240]">Contraseña *</label><Input id="reg-pass" type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres" /></div>
@@ -124,7 +122,6 @@ export function RegisterForm() {
           <Button type="submit" size="lg" disabled={submitting} className="mt-2 w-full rounded-2xl">{submitting ? "Creando cuenta..." : `Registrarme como ${accountType === "farmer" ? "agricultor" : "negocio comprador"}`}<ArrowRight className="size-4" /></Button>
         </form>
       )}
-
       <p className="mt-6 border-t border-[#eef1e7] pt-5 text-center text-sm text-[#647364]">¿Ya tienes una cuenta? <Link href="/login" className="font-semibold text-[#244d36] hover:underline">Inicia sesión</Link></p>
     </div>
   );
