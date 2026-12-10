@@ -6,7 +6,6 @@ export const {
   signIn,
   signOut,
   useSession,
-  sendVerificationEmail,
   requestPasswordReset,
   resetPassword,
 } = authClient;
